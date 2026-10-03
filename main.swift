@@ -328,7 +328,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 if !CGPreflightScreenCaptureAccess() { Toast.show(NSLocalizedString("needPermission", comment: "")) }
                 return
             }
-            Toast.show(NSLocalizedString("ocrWorking", comment: ""), duration: 10)
             DispatchQueue.global(qos: .userInitiated).async {
                 // Resim tembel çözülür; dosya ancak tanıma bittikten sonra silinmeli.
                 let text = OCR.image(at: url).map(OCR.recognize) ?? ""
@@ -346,8 +345,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(text, forType: .string)
-        let lines = text.split(whereSeparator: \.isNewline).count
-        Toast.show(String(format: NSLocalizedString("ocrCopied", comment: ""), lines))
     }
 
     private func runScreencapture(_ arguments: [String], completion: @escaping (_ cancelled: Bool) -> Void) {

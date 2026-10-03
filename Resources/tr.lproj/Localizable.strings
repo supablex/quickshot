@@ -3,8 +3,6 @@
 "quit" = "Çıkış";
 "floatingButton" = "Yüzen Düğmeyi Göster";
 "captureText" = "Metni Tanı ve Kopyala";
-"ocrWorking" = "Metin tanınıyor…";
 "ocrNoText" = "Metin bulunamadı";
-"ocrCopied" = "Metin kopyalandı · %d satır";
 "needPermission" = "Ekran Kaydı izni gerekli";
 "floatingTip" = "Tıkla: Alan Seç ve Kopyala (⌥0)\nSağ tık: menü (Metni Tanı…)";
