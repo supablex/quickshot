@@ -2,3 +2,9 @@
 "launchAtLogin" = "Launch at Login";
 "quit" = "Quit";
 "floatingButton" = "Show Floating Button";
+"captureText" = "Recognize Text and Copy";
+"ocrWorking" = "Recognizing text…";
+"ocrNoText" = "No text found";
+"ocrCopied" = "Text copied · %d lines";
+"needPermission" = "Screen Recording permission required";
+"floatingTip" = "Click: Select Area and Copy (⌥0)\nRight-click: menu (Recognize Text…)";

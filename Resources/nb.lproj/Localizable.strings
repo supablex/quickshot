@@ -2,3 +2,9 @@
 "launchAtLogin" = "Start ved innlogging";
 "quit" = "Avslutt";
 "floatingButton" = "Vis flytende knapp";
+"captureText" = "Gjenkjenn tekst og kopier";
+"ocrWorking" = "Gjenkjenner tekst…";
+"ocrNoText" = "Fant ingen tekst";
+"ocrCopied" = "Tekst kopiert · %d linjer";
+"needPermission" = "Krever tillatelse til skjermopptak";
+"floatingTip" = "Klikk: Velg område og kopier (⌥0)\nHøyreklikk: meny (Gjenkjenn tekst…)";
