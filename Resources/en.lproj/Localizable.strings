@@ -5,4 +5,4 @@
 "captureText" = "Recognize Text and Copy";
 "ocrNoText" = "No text found";
 "needPermission" = "Screen Recording permission required";
-"floatingTip" = "Click: Select Area and Copy (⌥0)\nRight-click: menu (Recognize Text…)";
+"floatingTip" = "Click: Select Area and Copy (⌥0)\nRight-click: menu · Recognize Text: ⌥P";

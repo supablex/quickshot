@@ -150,7 +150,7 @@ final class FloatingButtonView: NSView {
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var statusItem: NSStatusItem!
     private var statusMenu: NSMenu!
-    private var hotKeyRef: EventHotKeyRef?
+    private var hotKeyRefs: [EventHotKeyRef?] = []
     private var capturing = false
     private var loginItem: NSMenuItem!
     private var floatingItem: NSMenuItem!
@@ -178,7 +178,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                                            accessibilityDescription: "QuickShot")
         let menu = NSMenu()
         menu.addItem(NSMenuItem(title: NSLocalizedString("capture", comment: "") + "  (⌥0)", action: #selector(capture), keyEquivalent: ""))
-        menu.addItem(NSMenuItem(title: NSLocalizedString("captureText", comment: ""), action: #selector(captureText), keyEquivalent: ""))
+        menu.addItem(NSMenuItem(title: NSLocalizedString("captureText", comment: "") + "  (⌥P)", action: #selector(captureText), keyEquivalent: ""))
         menu.addItem(.separator())
         floatingItem = NSMenuItem(title: NSLocalizedString("floatingButton", comment: ""), action: #selector(toggleFloating), keyEquivalent: "")
         floatingItem.state = UserDefaults.standard.bool(forKey: floatingKey) ? .on : .off
@@ -297,20 +297,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         loginItem.state = SMAppService.mainApp.status == .enabled ? .on : .off
     }
 
-    // MARK: - Global kısayol (⌥0)
+    // MARK: - Global kısayollar (⌥0: görüntü, ⌥P: metin/OCR)
+    // Norveççe klavyede ⌥2/⌥4/⌥7/⌥8/⌥9 sırasıyla @ $ | [ ] yazar; bunlar kullanılmamalı.
     private func registerHotKey() {
         var spec = EventTypeSpec(eventClass: OSType(kEventClassKeyboard),
                                  eventKind: UInt32(kEventHotKeyPressed))
-        InstallEventHandler(GetApplicationEventTarget(), { _, _, userData in
+        InstallEventHandler(GetApplicationEventTarget(), { _, event, userData in
             let me = Unmanaged<AppDelegate>.fromOpaque(userData!).takeUnretainedValue()
-            DispatchQueue.main.async { me.capture() }
+            var hk = EventHotKeyID()
+            GetEventParameter(event, EventParamName(kEventParamDirectObject), EventParamType(typeEventHotKeyID),
+                              nil, MemoryLayout<EventHotKeyID>.size, nil, &hk)
+            DispatchQueue.main.async { hk.id == 2 ? me.captureText() : me.capture() }
             return noErr
         }, 1, &spec, Unmanaged.passUnretained(self).toOpaque(), nil)
 
-        let id = EventHotKeyID(signature: OSType(0x5153_4854), id: 1) // 'QSHT'
-        let status = RegisterEventHotKey(UInt32(kVK_ANSI_0), UInt32(optionKey), id,
-                                         GetApplicationEventTarget(), 0, &hotKeyRef)
-        if status != noErr { NSLog("QuickShot: hotkey kaydedilemedi (\(status))") }
+        for (number, key) in [(UInt32(1), kVK_ANSI_0), (UInt32(2), kVK_ANSI_P)] {
+            var ref: EventHotKeyRef?
+            let id = EventHotKeyID(signature: OSType(0x5153_4854), id: number) // 'QSHT'
+            let status = RegisterEventHotKey(UInt32(key), UInt32(optionKey), id,
+                                             GetApplicationEventTarget(), 0, &ref)
+            if status == noErr { hotKeyRefs.append(ref) } else { NSLog("QuickShot: hotkey kaydedilemedi (\(status))") }
+        }
     }
 
     // MARK: - Yakalama

@@ -5,4 +5,4 @@
 "captureText" = "Metni Tanı ve Kopyala";
 "ocrNoText" = "Metin bulunamadı";
 "needPermission" = "Ekran Kaydı izni gerekli";
-"floatingTip" = "Tıkla: Alan Seç ve Kopyala (⌥0)\nSağ tık: menü (Metni Tanı…)";
+"floatingTip" = "Tıkla: Alan Seç ve Kopyala (⌥0)\nSağ tık: menü · Metni Tanı: ⌥P";

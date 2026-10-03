@@ -5,4 +5,4 @@
 "captureText" = "Gjenkjenn tekst og kopier";
 "ocrNoText" = "Fant ingen tekst";
 "needPermission" = "Krever tillatelse til skjermopptak";
-"floatingTip" = "Klikk: Velg område og kopier (⌥0)\nHøyreklikk: meny (Gjenkjenn tekst…)";
+"floatingTip" = "Klikk: Velg område og kopier (⌥0)\nHøyreklikk: meny · Gjenkjenn tekst: ⌥P";
