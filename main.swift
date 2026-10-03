@@ -6,6 +6,7 @@ import ServiceManagement
 final class FloatingButtonView: NSView {
     var onClick: (() -> Void)?
     var onMoved: ((NSPoint) -> Void)?
+    var onMenu: ((NSEvent, NSView) -> Void)?
     private var dragStart: NSPoint?
     private var windowStart: NSPoint?
     private var dragged = false
@@ -29,7 +30,14 @@ final class FloatingButtonView: NSView {
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
     override func hitTest(_ point: NSPoint) -> NSView? { frame.contains(point) ? self : nil }
 
+    override func rightMouseDown(with event: NSEvent) { onMenu?(event, self) }
+
     override func mouseDown(with event: NSEvent) {
+        if event.modifierFlags.contains(.control) {
+            dragStart = nil
+            onMenu?(event, self)
+            return
+        }
         dragStart = NSEvent.mouseLocation
         windowStart = window?.frame.origin
         dragged = false
@@ -45,14 +53,16 @@ final class FloatingButtonView: NSView {
     }
 
     override func mouseUp(with event: NSEvent) {
+        guard dragStart != nil else { return }
         if dragged, let window { onMoved?(window.frame.origin) } else { onClick?() }
         dragStart = nil
         dragged = false
     }
 }
 
-final class AppDelegate: NSObject, NSApplicationDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var statusItem: NSStatusItem!
+    private var statusMenu: NSMenu!
     private var hotKeyRef: EventHotKeyRef?
     private var capturing = false
     private var loginItem: NSMenuItem!
@@ -91,7 +101,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(.separator())
         menu.addItem(NSMenuItem(title: NSLocalizedString("quit", comment: ""), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
         menu.items.forEach { if $0.action != #selector(NSApplication.terminate(_:)) { $0.target = self } }
+        menu.delegate = self
+        statusMenu = menu
         statusItem.menu = menu
+    }
+
+    func menuWillOpen(_ menu: NSMenu) {
+        loginItem.state = SMAppService.mainApp.status == .enabled ? .on : .off
+        floatingItem.state = UserDefaults.standard.bool(forKey: floatingKey) ? .on : .off
+    }
+
+    // Menü çubuğu simgesi çentiğin/kalabalığın arkasında kalabilir; uygulama Spotlight,
+    // Launchpad veya Finder'dan yeniden açılınca menü fare imlecinin yanında açılır.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        if !UserDefaults.standard.bool(forKey: floatingKey) {
+            UserDefaults.standard.set(true, forKey: floatingKey)
+            showFloatingButton()
+        }
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            if #available(macOS 14, *) { NSApp.activate() } else { NSApp.activate(ignoringOtherApps: true) }
+            self.statusMenu.popUp(positioning: nil, at: NSEvent.mouseLocation, in: nil)
+        }
+        return false
     }
 
     // MARK: - Yüzen düğme
@@ -116,6 +148,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
             let view = FloatingButtonView(frame: NSRect(x: 0, y: 0, width: size, height: size))
             view.onClick = { [weak self] in self?.capture() }
+            view.onMenu = { [weak self] event, view in
+                guard let menu = self?.statusMenu else { return }
+                NSMenu.popUpContextMenu(menu, with: event, for: view)
+            }
             view.onMoved = { [weak self] origin in
                 guard let self else { return }
                 UserDefaults.standard.set(NSStringFromPoint(origin), forKey: self.floatingPosKey)
